@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/api/likeapi.ts","./src/auth/token.ts","./src/components/feedlist.tsx","./src/components/headerbar.tsx","./src/components/metricspanel.tsx","./src/components/stresstestmodal.tsx","./src/hooks/useoptimisticlike.ts"],"version":"5.9.3"}

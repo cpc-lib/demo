@@ -1,0 +1,92 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: million-like-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/million_like?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8&rewriteBatchedStatements=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 200
+        order_inserts: true
+        order_updates: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
+like:
+  engine:
+    # local: 分片并发内存引擎 (零外部依赖，适合本地一键启动与演示)
+    # redis: Redis 分片 Set + Lua 原子脚本引擎 (生产模式，配合 docker-compose 使用)
+    mode: local
+    shard-count: 64
+    count-shard-count: 16
+    flush-interval-ms: 2000
+    flush-batch-size: 500
+    l1-cache-ttl-ms: 1500
+    user-rate-limit-per-sec: 8
+    reconcile-interval-ms: 60000
+    reconcile-batch-size: 200
+  auth:
+    # static: 本地演示静态令牌；jwt: 生产资源服务器模式
+    mode: static
+    revocation-enabled: true
+    revocation-ttl-seconds: 86400
+    revocation-cache-ttl-ms: 5000
+    jwt:
+      audience: million-like
+    # 演示用静态令牌：生产环境请通过环境变量覆盖，并接入真实登录体系
+    tokens:
+      user_1001: ${LIKE_TOKEN_USER_1001:demo-token-1001}
+      user_1002: ${LIKE_TOKEN_USER_1002:demo-token-1002}
+      user_1003: ${LIKE_TOKEN_USER_1003:demo-token-1003}
+      user_9999: ${LIKE_TOKEN_USER_9999:demo-token-9999}
+      load_01: ${LIKE_TOKEN_LOAD_01:load-token-01}
+      load_02: ${LIKE_TOKEN_LOAD_02:load-token-02}
+      load_03: ${LIKE_TOKEN_LOAD_03:load-token-03}
+      load_04: ${LIKE_TOKEN_LOAD_04:load-token-04}
+      load_05: ${LIKE_TOKEN_LOAD_05:load-token-05}
+      load_06: ${LIKE_TOKEN_LOAD_06:load-token-06}
+      load_07: ${LIKE_TOKEN_LOAD_07:load-token-07}
+      load_08: ${LIKE_TOKEN_LOAD_08:load-token-08}
+  stress-test:
+    enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:mysql://localhost:3306/million_like?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI}
+          jwk-set-uri: ${JWT_JWK_SET_URI:}
+
+like:
+  engine:
+    mode: redis
+  auth:
+    mode: jwt
+  stress-test:
+    enabled: false
